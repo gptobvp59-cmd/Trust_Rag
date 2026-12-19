@@ -1,0 +1,45 @@
+{
+  "metadata": {
+    "dataset_name": "synthetic_fever_style",
+    "dataset_source": "synthetic_sanity",
+    "dataset_version": "1.0",
+    "dataset_license": "MIT (Internal Synthetic Fixture — Schema Modeled After FEVER)",
+    "dataset_split": "sanity",
+    "is_official": false,
+    "warning": "Internal synthetic sanity sample modeled after FEVER claim verification records. NOT official FEVER benchmark data."
+  },
+  "records": [
+    {
+      "id": "fv-1",
+      "claim": "Does FAISS CPU allow vector similarity search without requiring NVIDIA CUDA?",
+      "label": "SUPPORTED",
+      "supporting_context": "TrustRAG defaults to CPU execution using FAISS CPU so researchers on 8 GB RAM systems without NVIDIA CUDA or ROCm can run vector similarity search reliably.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": []
+    },
+    {
+      "id": "fv-2",
+      "claim": "Does TrustRAG require deleting correction history after regenerating an answer?",
+      "label": "REFUTES",
+      "supporting_context": "TrustRAG never silently alters an answer; every correction iteration logs the initial answer, verification scores, rewritten query, and regenerated answer.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": []
+    },
+    {
+      "id": "fv-3",
+      "claim": "What chunk size and overlap does TrustRAG use by default?",
+      "label": "SUPPORTED",
+      "supporting_context": "Default document chunking splits extracted text into 500-token segments with 100-token overlap while preserving original filename and page numbers.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": []
+    },
+    {
+      "id": "fv-4",
+      "claim": "What was the exact electricity cost of training Qwen2.5-0.5B in Euros?",
+      "label": "NOT ENOUGH INFO",
+      "supporting_context": "Qwen2.5-0.5B-Instruct is supported as an optional lightweight local model through Ollama for low-memory environments.",
+      "relevant_doc_ids": [],
+      "relevant_passage_ids": []
+    }
+  ]
+}

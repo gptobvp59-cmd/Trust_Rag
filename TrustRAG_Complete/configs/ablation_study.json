@@ -1,0 +1,21 @@
+{
+  "study_name": "TrustRAG Reproducible 6-Configuration Ablation Study",
+  "dataset_name": "synthetic_trustrag_sanity",
+  "sample_size": 6,
+  "top_k": 5,
+  "max_iterations": 2,
+  "max_retrievals": 3,
+  "num_runs": 3,
+  "random_seed": 42,
+  "support_threshold": 0.65,
+  "contradiction_threshold": 0.55,
+  "min_claim_support_ratio": 0.70,
+  "variants": [
+    "semantic_rag",
+    "bm25_rag",
+    "hybrid_rag",
+    "hybrid_nli_rag",
+    "hybrid_nli_adaptive_rag",
+    "full_trustrag"
+  ]
+}

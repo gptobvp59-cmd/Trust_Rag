@@ -1,0 +1,6 @@
+{
+  "name": "TrustRAG",
+  "description": "An Adaptive Self-Correcting Retrieval-Augmented Generation Framework for Reducing Hallucinations in Large Language Models",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

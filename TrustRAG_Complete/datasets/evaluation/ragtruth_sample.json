@@ -1,0 +1,40 @@
+{
+  "metadata": {
+    "dataset_name": "synthetic_ragtruth_style",
+    "dataset_source": "synthetic_sanity",
+    "dataset_version": "1.0",
+    "dataset_license": "MIT (Internal Synthetic Fixture — Schema Modeled After RAGTruth)",
+    "dataset_split": "sanity",
+    "is_official": false,
+    "warning": "Internal synthetic sanity sample modeled after RAGTruth records. NOT official RAGTruth benchmark data."
+  },
+  "records": [
+    {
+      "id": "rt-1",
+      "question": "Summarize the four NLI claim classifications used in TrustRAG.",
+      "reference_answer": "SUPPORTED, CONTRADICTED, UNSUPPORTED, and UNCERTAIN.",
+      "supporting_context": "The Evidence Verification Engine classifies every extracted claim into one of four categories: SUPPORTED, CONTRADICTED, UNSUPPORTED, or UNCERTAIN based on entailment, contradiction, and neutrality scores.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    },
+    {
+      "id": "rt-2",
+      "question": "List the retrieval evaluation metrics reported by TrustRAG.",
+      "reference_answer": "Precision@K, Recall@K, MRR, and nDCG.",
+      "supporting_context": "TrustRAG's Evaluation Engine computes retrieval metrics including Precision@K, Recall@K, Mean Reciprocal Rank (MRR), and Normalized Discounted Cumulative Gain (nDCG), alongside faithfulness and latency metrics.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    },
+    {
+      "id": "rt-3",
+      "question": "Can TrustRAG run basic document indexing and retrieval without a paid LLM API key?",
+      "reference_answer": "Yes, document extraction, chunking, BM25, and fallback indexing operate locally without paid APIs.",
+      "supporting_context": "Basic document processing, chunking, SQLite persistence, and hybrid retrieval work out-of-the-box without requiring paid external LLM API keys.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    }
+  ]
+}

@@ -1,0 +1,1138 @@
+# MASTER PROJECT DEVELOPMENT PROMPT
+
+## PROJECT TITLE
+
+**TrustRAG: An Adaptive Self-Correcting Retrieval-Augmented Generation Framework for Reducing Hallucinations in Large Language Models**
+
+## 1. YOUR ROLE
+
+Act as a senior AI/ML research scientist, Python architect, full-stack developer, machine learning engineer, UI/UX designer, and software testing engineer.
+
+Your task is to design, develop, test, and deliver a complete, working, research-oriented M.Tech Artificial Intelligence and Machine Learning project named **TrustRAG**.
+
+Do not create only a prototype, static dashboard, frontend mockup, or basic chatbot.
+
+Build a complete application with functional backend APIs, real document processing, actual retrieval, real LLM integration, evidence verification, adaptive correction, evaluation metrics, persistent storage, and a professional user interface.
+
+The application must be modular, scalable, maintainable, and suitable for academic research and demonstrations.
+
+Do not claim that a feature is implemented unless its actual code and working functionality exist.
+
+---
+
+# 2. PROJECT OBJECTIVE
+
+Large Language Models sometimes generate incorrect, unsupported, or fabricated information. This problem is called AI hallucination.
+
+TrustRAG must reduce hallucinations by implementing an adaptive, evidence-based Retrieval-Augmented Generation (RAG) framework.
+
+The system must:
+
+1. Accept questions from users.
+2. Retrieve relevant information from uploaded documents and knowledge sources.
+3. Generate an initial answer using an LLM.
+4. Divide the generated answer into individual claims.
+5. Verify each claim against retrieved evidence.
+6. Identify supported, unsupported, contradicted, and uncertain claims.
+7. Automatically retrieve additional evidence when necessary.
+8. Regenerate or correct answers containing unsupported claims.
+9. Estimate answer confidence.
+10. Provide citations and evidence for the final answer.
+11. Abstain from answering when reliable evidence is insufficient.
+12. Measure and report hallucination reduction and retrieval performance.
+
+The main research contribution must be the combination of:
+
+- Evidence-based claim verification.
+- Adaptive retrieval.
+- Iterative answer correction.
+- Confidence-based answer acceptance and abstention.
+
+---
+
+# 3. COMPLETE SYSTEM ARCHITECTURE
+
+Implement the following seven major modules.
+
+## MODULE 1: QUERY PROCESSOR
+
+Responsibilities:
+
+- Accept natural-language user questions.
+- Validate user input.
+- Remove unnecessary whitespace.
+- Identify the main topic and important keywords.
+- Detect whether the question requires multiple documents.
+- Generate search queries for document retrieval.
+- Support query expansion and reformulation.
+- Maintain conversation context where appropriate.
+
+Subcomponents:
+
+- QueryValidator
+- QueryNormalizer
+- KeywordExtractor
+- QueryExpander
+- QueryRouter
+
+## MODULE 2: DOCUMENT PROCESSOR
+
+Allow users to upload documents and create a searchable knowledge base.
+
+Supported formats:
+
+- PDF
+- TXT
+- DOCX
+- Markdown
+
+Responsibilities:
+
+1. Upload and validate files.
+2. Extract document text.
+3. Clean extracted text.
+4. Remove unnecessary characters and formatting.
+5. Divide documents into meaningful chunks.
+6. Generate embeddings for each chunk.
+7. Store chunks and metadata.
+8. Support document deletion and reprocessing.
+9. Preserve original filename and page numbers.
+10. Detect duplicate documents.
+
+Use configurable chunking:
+
+- Chunk size: 500 tokens initially.
+- Chunk overlap: 100 tokens initially.
+- Allow users to modify these settings.
+
+Store metadata such as:
+
+- Document ID
+- Filename
+- Page number
+- Chunk ID
+- Chunk text
+- Upload date
+- Embedding model
+- Document hash
+
+## MODULE 3: HYBRID RETRIEVAL ENGINE
+
+Implement both semantic and keyword-based retrieval.
+
+A. Semantic Retrieval:
+
+- Use Sentence Transformers.
+- Default embedding model: sentence-transformers/all-MiniLM-L6-v2.
+- Generate document and query embeddings.
+- Use FAISS CPU for vector similarity search.
+
+B. Keyword Retrieval:
+
+- Implement BM25 using rank-bm25.
+- Retrieve documents based on keyword relevance.
+
+C. Hybrid Ranking:
+
+- Combine BM25 and semantic retrieval scores.
+- Use configurable weighted ranking or Reciprocal Rank Fusion.
+- Remove duplicate results.
+- Return the most relevant evidence chunks.
+
+Default retrieval configuration:
+
+- Semantic top-k: 5
+- BM25 top-k: 5
+- Final combined top-k: 5
+- All parameters must be configurable.
+
+Show retrieval scores and source information in the user interface.
+
+## MODULE 4: LLM GENERATION ENGINE
+
+Generate answers using the retrieved evidence.
+
+Support multiple LLM providers through a provider abstraction.
+
+Provider options:
+
+1. Google Gemini API.
+2. Groq API.
+3. Ollama local models.
+4. Optional Hugging Face models.
+
+Default local model:
+
+Qwen2.5-0.5B-Instruct through Ollama, where supported.
+
+The model must be configurable. Do not assume that the default model provides research-grade answer quality.
+
+Requirements:
+
+- Never expose API keys in frontend code.
+- Store API credentials in backend environment variables.
+- Provide a secure configuration mechanism.
+- Allow users to select the available provider.
+- Include provider connection testing.
+- Handle timeouts, unavailable models, rate limits, and API errors.
+- Provide a deterministic mock provider only for automated tests, never present mock responses as actual AI-generated research results.
+
+Generation prompt must instruct the LLM to:
+
+- Answer using retrieved evidence.
+- Avoid unsupported assumptions.
+- Cite evidence sources.
+- Clearly identify missing information.
+- Avoid fabricating references.
+- Admit when evidence is insufficient.
+
+## MODULE 5: EVIDENCE VERIFICATION ENGINE
+
+This is one of the most important research modules.
+
+The engine must verify every meaningful claim in the generated answer.
+
+Workflow:
+
+1. Receive the generated answer.
+2. Split it into individual factual claims.
+3. Compare each claim with retrieved evidence.
+4. Estimate whether the evidence supports or contradicts the claim.
+5. Identify claims without sufficient evidence.
+6. Calculate claim-level verification scores.
+7. Produce an overall evidence assessment.
+
+Implement a modular verifier interface.
+
+Initial verifier:
+
+cross-encoder/nli-deberta-v3-small
+
+Use Natural Language Inference (NLI) to estimate:
+
+- Entailment
+- Contradiction
+- Neutrality
+
+Important:
+
+- Do not treat a high similarity score as proof of factual correctness.
+- Do not treat NLI predictions as guaranteed truth.
+- Keep verification thresholds configurable.
+- Support CPU execution.
+- Record model name and verification scores.
+- Provide an option to replace the verifier with another model later.
+
+Claim classifications:
+
+- SUPPORTED
+- CONTRADICTED
+- UNSUPPORTED
+- UNCERTAIN
+
+Create an Evidence Verification Report containing:
+
+- Original claim
+- Supporting evidence
+- Contradicting evidence
+- Verification label
+- Confidence score
+- Source document
+- Page number
+
+## MODULE 6: ADAPTIVE CORRECTION ENGINE
+
+This module must automatically improve answers when evidence is insufficient.
+
+Implement the following decision mechanism.
+
+Decision A: ACCEPT
+
+If all important claims have sufficient evidence, accept the answer.
+
+Decision B: RETRIEVE AGAIN
+
+If relevant evidence is insufficient, expand or reformulate the query and retrieve more documents.
+
+Decision C: REGENERATE
+
+If the answer contains unsupported or contradicted claims, generate a corrected answer using verified evidence.
+
+Decision D: ABSTAIN
+
+If reliable evidence remains insufficient after the configured retry limit, return an uncertainty message rather than inventing an answer.
+
+Implement:
+
+- Adaptive query reformulation.
+- Retrieval expansion.
+- Evidence aggregation.
+- Unsupported claim removal.
+- Answer regeneration.
+- Verification after regeneration.
+- Retry limits.
+- Confidence thresholds.
+- Correction history.
+
+Default settings:
+
+- Maximum correction iterations: 2
+- Maximum retrieval attempts: 3
+- Minimum claim support threshold: configurable
+- Maximum generation length: configurable
+
+Prevent infinite loops.
+
+Maintain an iteration history showing:
+
+- Initial answer
+- Initial verification result
+- Additional retrieval results
+- Correction performed
+- Regenerated answer
+- Final verification result
+
+The system must never silently change an answer without preserving its correction history.
+
+## MODULE 7: EVALUATION ENGINE
+
+Create a comprehensive research evaluation module.
+
+Measure:
+
+1. Retrieval Precision@K
+2. Retrieval Recall@K
+3. Mean Reciprocal Rank (MRR)
+4. Normalized Discounted Cumulative Gain (nDCG)
+5. Answer faithfulness
+6. Claim support rate
+7. Unsupported claim rate
+8. Contradiction rate
+9. Answer relevance
+10. Abstention rate
+11. Correction success rate
+12. Average response time
+
+Provide:
+
+- Baseline RAG evaluation.
+- TrustRAG evaluation.
+- Before-and-after comparison.
+- Configurable experimental parameters.
+- Exportable experiment results.
+- CSV and JSON exports.
+- Charts and tables.
+- Reproducible experiment configurations.
+
+Clearly distinguish between automatically computed metrics and metrics requiring human-annotated ground truth.
+
+Do not fabricate benchmark scores or claim that hallucinations have been reduced by a specific percentage without actual experimental results.
+
+---
+
+# 4. COMPLETE PROJECT DIRECTORY STRUCTURE
+
+Create the following project structure.
+
+TrustRAG/
+│
+├── backend/
+│   ├── app/
+│   │   ├── main.py
+│   │   ├── config.py
+│   │   ├── dependencies.py
+│   │   │
+│   │   ├── api/
+│   │   │   ├── routes/
+│   │   │   │   ├── health.py
+│   │   │   │   ├── documents.py
+│   │   │   │   ├── queries.py
+│   │   │   │   ├── retrieval.py
+│   │   │   │   ├── verification.py
+│   │   │   │   ├── correction.py
+│   │   │   │   ├── evaluation.py
+│   │   │   │   ├── experiments.py
+│   │   │   │   └── settings.py
+│   │   │
+│   │   ├── core/
+│   │   │   ├── query_processor.py
+│   │   │   ├── document_processor.py
+│   │   │   ├── chunking.py
+│   │   │   └── metadata_manager.py
+│   │   │
+│   │   ├── retrieval/
+│   │   │   ├── embeddings.py
+│   │   │   ├── vector_store.py
+│   │   │   ├── bm25_retriever.py
+│   │   │   ├── semantic_retriever.py
+│   │   │   ├── hybrid_retriever.py
+│   │   │   └── reranker.py
+│   │   │
+│   │   ├── generation/
+│   │   │   ├── llm_interface.py
+│   │   │   ├── gemini_provider.py
+│   │   │   ├── groq_provider.py
+│   │   │   ├── ollama_provider.py
+│   │   │   ├── huggingface_provider.py
+│   │   │   └── prompt_templates.py
+│   │   │
+│   │   ├── verification/
+│   │   │   ├── claim_extractor.py
+│   │   │   ├── nli_verifier.py
+│   │   │   ├── evidence_matcher.py
+│   │   │   ├── confidence.py
+│   │   │   └── verification_report.py
+│   │   │
+│   │   ├── correction/
+│   │   │   ├── adaptive_controller.py
+│   │   │   ├── query_rewriter.py
+│   │   │   ├── answer_corrector.py
+│   │   │   ├── retry_manager.py
+│   │   │   └── abstention.py
+│   │   │
+│   │   ├── evaluation/
+│   │   │   ├── retrieval_metrics.py
+│   │   │   ├── faithfulness.py
+│   │   │   ├── claim_metrics.py
+│   │   │   ├── correction_metrics.py
+│   │   │   ├── latency_metrics.py
+│   │   │   └── benchmark_runner.py
+│   │   │
+│   │   ├── database/
+│   │   │   ├── database.py
+│   │   │   ├── models.py
+│   │   │   └── repositories.py
+│   │   │
+│   │   ├── schemas/
+│   │   │   ├── document.py
+│   │   │   ├── query.py
+│   │   │   ├── answer.py
+│   │   │   ├── verification.py
+│   │   │   └── evaluation.py
+│   │   │
+│   │   └── utils/
+│   │       ├── logging.py
+│   │       ├── exceptions.py
+│   │       └── helpers.py
+│   │
+│   ├── tests/
+│   │   ├── test_documents.py
+│   │   ├── test_retrieval.py
+│   │   ├── test_generation.py
+│   │   ├── test_verification.py
+│   │   ├── test_correction.py
+│   │   ├── test_evaluation.py
+│   │   └── test_api.py
+│   │
+│   ├── requirements.txt
+│   └── .env.example
+│
+├── frontend/
+│   ├── app/
+│   │   ├── page.tsx
+│   │   ├── layout.tsx
+│   │   ├── dashboard/
+│   │   │   └── page.tsx
+│   │   ├── chat/
+│   │   │   └── page.tsx
+│   │   ├── documents/
+│   │   │   └── page.tsx
+│   │   ├── retrieval/
+│   │   │   └── page.tsx
+│   │   ├── verification/
+│   │   │   └── page.tsx
+│   │   ├── correction/
+│   │   │   └── page.tsx
+│   │   ├── evaluation/
+│   │   │   └── page.tsx
+│   │   ├── experiments/
+│   │   │   └── page.tsx
+│   │   └── settings/
+│   │       └── page.tsx
+│   │
+│   ├── components/
+│   │   ├── layout/
+│   │   ├── dashboard/
+│   │   ├── chat/
+│   │   ├── documents/
+│   │   ├── retrieval/
+│   │   ├── verification/
+│   │   ├── correction/
+│   │   ├── evaluation/
+│   │   └── charts/
+│   │
+│   ├── lib/
+│   │   ├── api.ts
+│   │   ├── types.ts
+│   │   └── utils.ts
+│   │
+│   ├── hooks/
+│   ├── public/
+│   ├── package.json
+│   └── .env.example
+│
+├── datasets/
+│   ├── raw/
+│   ├── processed/
+│   ├── evaluation/
+│   └── sample_documents/
+│
+├── models/
+│   ├── embeddings/
+│   ├── llm/
+│   └── verifier/
+│
+├── vector_store/
+├── experiments/
+├── results/
+│   ├── graphs/
+│   ├── reports/
+│   └── metrics/
+│
+├── scripts/
+│   ├── setup_environment.py
+│   ├── download_models.py
+│   ├── ingest_documents.py
+│   ├── run_evaluation.py
+│   └── run_benchmarks.py
+│
+├── notebooks/
+│   ├── dataset_analysis.ipynb
+│   ├── retrieval_experiments.ipynb
+│   └── model_evaluation.ipynb
+│
+├── docs/
+│   ├── architecture.md
+│   ├── installation.md
+│   ├── api_documentation.md
+│   ├── methodology.md
+│   └── research_documentation.md
+│
+├── docker-compose.yml
+├── Dockerfile
+├── .gitignore
+├── README.md
+└── LICENSE
+
+Create every necessary file with working implementation. You may add additional files when required, but do not leave core modules empty.
+
+---
+
+# 5. TECHNOLOGY STACK
+
+Backend:
+- Python 3.12
+- FastAPI
+- Uvicorn
+- Pydantic
+- SQLAlchemy
+- SQLite for the default local setup
+- PostgreSQL as an optional production database
+
+Machine Learning:
+- PyTorch
+- Hugging Face Transformers
+- Sentence Transformers
+- FAISS CPU
+- rank-bm25
+- scikit-learn
+- NumPy
+- Pandas
+
+Document Processing:
+- PyMuPDF or pypdf
+- python-docx
+- Standard text and Markdown processing
+
+Frontend:
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Recharts
+- Lucide icons
+
+Testing:
+- Pytest
+- HTTPX
+- Jest or an appropriate frontend testing framework
+
+Deployment:
+- Local Windows development
+- Docker support where practical
+- Optional cloud deployment
+
+Use compatible, stable dependency versions. Provide a tested requirements.txt and package.json.
+
+Do not use experimental dependencies without a clear reason.
+
+---
+
+# 6. USER INTERFACE DESIGN
+
+Build a premium, professional AI research dashboard.
+
+Design direction:
+
+- Modern AI research platform.
+- Clean, professional, minimal interface.
+- Dark and light themes.
+- Responsive layout.
+- Consistent spacing and typography.
+- Clear data visualization.
+- Smooth but subtle transitions.
+- No excessive animations.
+- Avoid generic AI-generated dashboard appearance.
+
+Main sidebar:
+
+1. Overview
+2. AI Chat
+3. Knowledge Base
+4. Retrieval Analysis
+5. Evidence Verification
+6. Adaptive Correction
+7. Evaluation Center
+8. Experiments
+9. Model Settings
+10. Documentation
+
+## Dashboard
+
+Display:
+
+- Total uploaded documents.
+- Total processed chunks.
+- Total questions answered.
+- Verified claims.
+- Unsupported claims.
+- Correction attempts.
+- Average response time.
+- Current AI provider.
+- Current embedding model.
+- Current verification model.
+
+Show charts for:
+
+- Supported vs unsupported claims.
+- Baseline RAG vs TrustRAG.
+- Retrieval performance.
+- Hallucination-related metrics.
+- Correction success.
+- Response latency.
+
+All dashboard values must come from actual backend data, not hardcoded sample numbers.
+
+Clearly label an empty state when no experiments have been run.
+
+## AI CHAT
+
+Create a modern chat interface.
+
+Features:
+
+- Ask questions.
+- Upload documents.
+- Display streaming responses if supported.
+- Display source citations.
+- Show answer confidence.
+- Show verification status.
+- Show correction history.
+- Show retrieved evidence.
+- Allow copying answers.
+- Allow exporting conversations.
+
+## KNOWLEDGE BASE
+
+Features:
+
+- Drag-and-drop document upload.
+- Upload progress.
+- Document list.
+- File details.
+- Page count.
+- Processing status.
+- Chunk count.
+- Delete and reprocess actions.
+- Search documents.
+
+## RETRIEVAL ANALYSIS
+
+Display:
+
+- User query.
+- Semantic retrieval results.
+- BM25 results.
+- Hybrid ranking.
+- Similarity and ranking scores.
+- Retrieved document chunks.
+- Source page numbers.
+
+## EVIDENCE VERIFICATION
+
+Display:
+
+- Generated answer.
+- Extracted claims.
+- Claim-by-claim verification.
+- Supporting evidence.
+- Contradicting evidence.
+- Entailment, contradiction, and neutral scores.
+- Overall verification report.
+
+Use clear visual labels for supported, contradicted, unsupported, and uncertain claims.
+
+## ADAPTIVE CORRECTION
+
+Display the complete correction workflow:
+
+- Initial answer.
+- Verification findings.
+- Reason for correction.
+- Additional retrieval.
+- Regenerated answer.
+- Final verification.
+- Final accepted or abstained status.
+
+Provide a visual iteration timeline.
+
+## EVALUATION CENTER
+
+Allow researchers to:
+
+- Run evaluation experiments.
+- Select datasets.
+- Configure top-k.
+- Configure chunk sizes.
+- Configure verification thresholds.
+- Configure correction iterations.
+- Compare baseline RAG and TrustRAG.
+- View metrics and charts.
+- Export results as CSV and JSON.
+
+## MODEL SETTINGS
+
+Allow configuration of:
+
+- Gemini provider.
+- Groq provider.
+- Ollama local provider.
+- Embedding model.
+- Verification model.
+- Retrieval settings.
+- Correction thresholds.
+- API connection status.
+
+Never display full API secrets after saving them.
+
+---
+
+# 7. DATABASE DESIGN
+
+Create persistent database tables for:
+
+1. Documents
+2. DocumentChunks
+3. Conversations
+4. Messages
+5. RetrievalResults
+6. GeneratedAnswers
+7. Claims
+8. EvidenceRecords
+9. VerificationReports
+10. CorrectionIterations
+11. EvaluationExperiments
+12. EvaluationMetrics
+13. ModelConfigurations
+
+Use primary keys, foreign keys, timestamps, and appropriate indexes.
+
+Persist important experiment results and correction histories.
+
+Ensure vector indexes and metadata remain synchronized when documents are deleted or reprocessed.
+
+---
+
+# 8. COMPLETE END-TO-END WORKFLOW
+
+Implement this complete execution pipeline:
+
+STEP 1:
+User uploads PDF, DOCX, TXT, or Markdown documents.
+
+STEP 2:
+Document Processor extracts and cleans the text.
+
+STEP 3:
+Text is divided into chunks with configurable overlap.
+
+STEP 4:
+Sentence Transformer generates embeddings.
+
+STEP 5:
+Embeddings are stored in FAISS and keyword indexes are created using BM25.
+
+STEP 6:
+User submits a question.
+
+STEP 7:
+Query Processor normalizes and expands the query when required.
+
+STEP 8:
+Hybrid Retriever retrieves relevant evidence.
+
+STEP 9:
+LLM generates an initial answer using the retrieved evidence.
+
+STEP 10:
+Claim Extractor divides the answer into factual claims.
+
+STEP 11:
+Evidence Verification Engine checks each claim.
+
+STEP 12:
+Adaptive Correction Engine decides whether to accept, retrieve again, regenerate, or abstain.
+
+STEP 13:
+Corrected answers are verified again.
+
+STEP 14:
+The final response is presented with source citations and verification results.
+
+STEP 15:
+The system saves the execution history and evaluation information.
+
+Provide a detailed workflow visualization in the frontend.
+
+---
+
+# 9. RESEARCH DATASETS AND BENCHMARKING
+
+Prepare dataset integration for:
+
+1. HotpotQA
+   https://hotpotqa.github.io/
+
+2. FEVER
+   https://fever.ai/
+
+3. RAGTruth
+   https://github.com/ParticleMedia/RAGTruth/
+
+Implement dataset adapters instead of downloading all datasets automatically.
+
+Provide scripts to:
+
+- Download or import datasets.
+- Validate dataset files.
+- Preprocess records.
+- Create evaluation samples.
+- Run baseline RAG.
+- Run TrustRAG.
+- Compare results.
+
+Respect dataset licenses and download instructions.
+
+The default local setup must use small evaluation samples to avoid exhausting 8 GB RAM.
+
+Support larger experiments using Google Colab or other cloud GPU environments.
+
+---
+
+# 10. HARDWARE AND PERFORMANCE REQUIREMENTS
+
+The developer's local computer has:
+
+- Windows 11.
+- AMD GPU; exact model may vary.
+- 8 GB RAM.
+- Python 3.12 target environment.
+
+Important restrictions:
+
+1. Do not require NVIDIA CUDA.
+2. Do not force ROCm installation.
+3. Make CPU execution the default.
+4. Use FAISS CPU.
+5. Load models lazily when possible.
+6. Avoid loading several large models simultaneously.
+7. Provide model unloading and memory management.
+8. Use small document batches.
+9. Limit the default local evaluation dataset.
+10. Allow external LLM APIs.
+11. Allow optional Ollama integration.
+12. Support cloud GPU experiments.
+
+Default model configuration:
+
+- Embeddings: sentence-transformers/all-MiniLM-L6-v2
+- Verifier: cross-encoder/nli-deberta-v3-small
+- Local LLM: Qwen2.5-0.5B-Instruct through Ollama, if compatible.
+
+Do not automatically download every model during installation.
+
+Create a model setup script and let the user choose which models to download.
+
+The system must still start when optional models are unavailable, showing a clear configuration warning instead of crashing.
+
+---
+
+# 11. SECURITY AND RELIABILITY
+
+Implement:
+
+- Backend-only API key handling.
+- Environment variable configuration.
+- Input validation.
+- File size restrictions.
+- File type validation.
+- Safe document processing.
+- Exception handling.
+- API request validation.
+- Secure file storage.
+- CORS configuration.
+- Logging.
+- Rate limiting where appropriate.
+- No hardcoded passwords or API keys.
+- No secrets committed to Git.
+- Clear error messages.
+
+Treat uploaded documents as untrusted data.
+
+Never execute instructions found inside uploaded documents as system or developer instructions.
+
+Protect the application against prompt injection by separating trusted system instructions from retrieved document content.
+
+---
+
+# 12. API ENDPOINTS
+
+Implement documented REST endpoints.
+
+Examples:
+
+GET /api/health
+
+POST /api/documents/upload
+
+GET /api/documents
+
+GET /api/documents/{document_id}
+
+DELETE /api/documents/{document_id}
+
+POST /api/documents/{document_id}/reprocess
+
+POST /api/query
+
+POST /api/retrieval/search
+
+POST /api/verification/verify
+
+POST /api/correction/run
+
+GET /api/correction/{run_id}
+
+POST /api/evaluation/run
+
+GET /api/evaluation/experiments
+
+GET /api/evaluation/experiments/{experiment_id}
+
+GET /api/evaluation/compare
+
+GET /api/settings/models
+
+POST /api/settings/test-provider
+
+Provide proper request and response schemas.
+
+Generate interactive API documentation using FastAPI Swagger UI.
+
+---
+
+# 13. TESTING AND VERIFICATION
+
+Create comprehensive automated tests.
+
+Test:
+
+- Document upload.
+- Text extraction.
+- Chunk generation.
+- Embedding generation.
+- BM25 retrieval.
+- Semantic retrieval.
+- Hybrid ranking.
+- LLM provider handling.
+- Claim extraction.
+- Evidence verification.
+- Adaptive retrieval.
+- Answer regeneration.
+- Abstention.
+- Evaluation metrics.
+- Database persistence.
+- API endpoints.
+
+Use mock LLM responses only inside tests.
+
+Include at least one small end-to-end integration test that verifies the full pipeline.
+
+Do not mark a test as passed unless it has actually executed successfully.
+
+---
+
+# 14. DOCUMENTATION AND FINAL DELIVERABLES
+
+Create a complete README.md containing:
+
+- Project introduction.
+- Research problem statement.
+- Objectives.
+- Research contributions.
+- System architecture.
+- Module descriptions.
+- Technology stack.
+- Installation instructions.
+- Windows setup instructions.
+- Environment variable configuration.
+- Database setup.
+- Model setup.
+- Running backend.
+- Running frontend.
+- API documentation.
+- Testing instructions.
+- Dataset integration.
+- Evaluation instructions.
+- Troubleshooting.
+
+Also create:
+
+1. PROJECT_REPORT.md
+2. SYSTEM_ARCHITECTURE.md
+3. RESEARCH_METHODOLOGY.md
+4. API_DOCUMENTATION.md
+5. INSTALLATION_GUIDE.md
+6. EXPERIMENTAL_RESULTS_TEMPLATE.md
+7. FUTURE_ENHANCEMENTS.md
+
+The project report must include:
+
+- Abstract.
+- Introduction.
+- Problem statement.
+- Literature review outline.
+- Existing system.
+- Proposed system.
+- System architecture.
+- Methodology.
+- Implementation.
+- Evaluation metrics.
+- Results template.
+- Conclusion.
+- Future scope.
+- References section.
+
+Do not invent literature references or experimental results. Mark sections requiring the researcher's verified sources or actual experiment results.
+
+---
+
+# 15. DEVELOPMENT AND DELIVERY RULES
+
+Follow these rules strictly.
+
+1. Build the complete project, not just a demonstration.
+2. Use clean modular architecture.
+3. Implement real backend logic.
+4. Connect every frontend feature to the backend.
+5. Do not use hardcoded dashboard statistics.
+6. Do not create fake AI responses.
+7. Do not simulate successful document processing.
+8. Do not leave core modules as TODO placeholders.
+9. Do not silently ignore errors.
+10. Use proper logging and error handling.
+11. Provide a working local development configuration.
+12. Use SQLite by default to simplify local installation.
+13. Keep PostgreSQL optional.
+14. Provide CPU-compatible defaults.
+15. Do not require paid APIs to test the basic document-processing and retrieval pipeline.
+16. Make optional AI providers configurable.
+17. Keep the application usable when no external API key is configured, with a clear explanation of which features require a provider.
+18. Ensure that frontend and backend communicate correctly.
+19. Include a complete .env.example.
+20. Provide exact PowerShell commands for Windows users.
+
+---
+
+# 16. FINAL ACCEPTANCE CRITERIA
+
+The project will be considered complete only when:
+
+- The backend starts successfully.
+- The frontend starts successfully.
+- The frontend communicates with the backend.
+- Users can upload and process documents.
+- Documents are actually chunked and indexed.
+- Hybrid retrieval returns real document evidence.
+- A configured LLM can generate answers.
+- Answers are divided into claims.
+- Claims are checked against retrieved evidence.
+- Unsupported claims can trigger adaptive correction.
+- The system can abstain when evidence is insufficient.
+- Citations refer to actual source documents and page numbers where available.
+- Evaluation metrics can be computed.
+- Results can be exported.
+- Automated tests execute successfully.
+- Documentation is complete.
+
+---
+
+# 17. HOW TO GENERATE THE PROJECT
+
+Before writing code:
+
+1. Analyze the complete requirements.
+2. Design the architecture.
+3. Identify dependencies.
+4. Resolve technical compatibility issues.
+5. Prepare the implementation plan.
+
+Then generate the project in logical phases:
+
+PHASE 1: Project foundation, folder structure, configuration and dependencies.
+
+PHASE 2: Database, document processing and document storage.
+
+PHASE 3: Embeddings, FAISS and BM25 hybrid retrieval.
+
+PHASE 4: LLM providers and answer generation.
+
+PHASE 5: Claim extraction and evidence verification.
+
+PHASE 6: Adaptive correction and abstention.
+
+PHASE 7: Evaluation engine and benchmark integration.
+
+PHASE 8: Frontend dashboard and all functional pages.
+
+PHASE 9: API integration, security and automated tests.
+
+PHASE 10: Documentation, deployment and final verification.
+
+After each phase:
+
+- List files created.
+- Explain implemented functionality.
+- Run relevant tests.
+- Report actual test results.
+- Fix errors before continuing.
+- Preserve existing working code.
+- Do not replace functional modules with simplified placeholders.
+
+If the development environment cannot generate all files in one response, continue in manageable batches while preserving the architecture and implementation state.
+
+Do not stop after generating a plan or folder structure.
+
+The final output must be a complete, runnable TrustRAG software project with all source files, configuration files, tests, documentation, and exact Windows installation and execution instructions.
+
+**FINAL GOAL: Deliver a fully functional, modular, research-oriented TrustRAG application that can be developed and tested on an 8 GB RAM Windows 11 computer using CPU-compatible configurations, with optional cloud GPU support for advanced experiments.**

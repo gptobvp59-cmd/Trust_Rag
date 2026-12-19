@@ -1,0 +1,49 @@
+{
+  "metadata": {
+    "dataset_name": "synthetic_trustrag_sanity",
+    "dataset_source": "synthetic_sanity",
+    "dataset_version": "1.0",
+    "dataset_license": "MIT (Internal Synthetic Sanity Fixture)",
+    "dataset_split": "sanity",
+    "is_official": false,
+    "description": "Internal synthetic sanity questions over the TrustRAG documentation corpus. Used strictly for smoke testing pipeline integration — NOT an official external benchmark."
+  },
+  "records": [
+    {
+      "id": "syn-trustrag-1",
+      "question": "Which components does TrustRAG combine to reduce hallucinations in Large Language Models?",
+      "reference_answer": "TrustRAG combines hybrid retrieval (FAISS CPU and BM25), atomic factual claim decomposition, NLI verification with cross-encoder/nli-deberta-v3-small, and an Adaptive Correction Engine.",
+      "supporting_context": "TrustRAG reduces hallucinations in Large Language Models by combining hybrid retrieval (FAISS CPU dense vectors + BM25 lexical search), atomic factual claim decomposition, Natural Language Inference (NLI) claim verification using cross-encoder/nli-deberta-v3-small, and an Adaptive Correction Engine that performs query reformulation, additional retrieval, evidence-grounded regeneration, and calibrated abstention when evidence remains insufficient.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    },
+    {
+      "id": "syn-trustrag-2",
+      "question": "What NLI cross-encoder model is configured for claim verification in TrustRAG?",
+      "reference_answer": "cross-encoder/nli-deberta-v3-small",
+      "supporting_context": "Natural Language Inference (NLI) claim verification using cross-encoder/nli-deberta-v3-small",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    },
+    {
+      "id": "syn-trustrag-3",
+      "question": "What happens in TrustRAG when retrieved evidence remains insufficient after correction?",
+      "reference_answer": "TrustRAG performs calibrated abstention rather than guessing when evidence remains insufficient.",
+      "supporting_context": "an Adaptive Correction Engine that performs query reformulation, additional retrieval, evidence-grounded regeneration, and calibrated abstention when evidence remains insufficient.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    },
+    {
+      "id": "syn-trustrag-4",
+      "question": "What was the exact 2024 annual electricity expenditure of the TrustRAG server cluster in Euros?",
+      "reference_answer": "Insufficient evidence in the corpus to determine this figure.",
+      "supporting_context": "",
+      "relevant_doc_ids": [],
+      "relevant_passage_ids": [],
+      "label": "NOT ENOUGH INFO"
+    }
+  ]
+}

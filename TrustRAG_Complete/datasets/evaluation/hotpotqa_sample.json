@@ -1,0 +1,31 @@
+{
+  "metadata": {
+    "dataset_name": "synthetic_hotpotqa_style",
+    "dataset_source": "synthetic_sanity",
+    "dataset_version": "1.0",
+    "dataset_license": "MIT (Internal Synthetic Fixture — Schema Modeled After HotpotQA)",
+    "dataset_split": "sanity",
+    "is_official": false,
+    "warning": "Internal synthetic sanity sample modeled after the HotpotQA JSON structure. NOT official HotpotQA benchmark data."
+  },
+  "records": [
+    {
+      "id": "hp-sample-1",
+      "question": "Which mechanism in TrustRAG reduces hallucinations when initial claim support is low?",
+      "answer": "The Adaptive Correction Engine combines NLI claim verification with query reformulation and evidence-grounded regeneration.",
+      "supporting_context": "TrustRAG reduces LLM hallucinations through an Adaptive Correction Engine that evaluates claim-level NLI scores, triggers query reformulation for additional hybrid retrieval, regenerates answers using only verified evidence, and abstains when support remains below threshold.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    },
+    {
+      "id": "hp-sample-2",
+      "question": "How does hybrid retrieval combine semantic search and BM25?",
+      "answer": "Hybrid retrieval combines dense semantic embeddings and sparse BM25 scores using Reciprocal Rank Fusion or weighted normalization.",
+      "supporting_context": "Hybrid retrieval combines dense semantic embeddings with lexical BM25 Okapi scores via Reciprocal Rank Fusion (1 / (k + rank)) or weighted fusion.",
+      "relevant_doc_ids": ["trustrag_overview.md"],
+      "relevant_passage_ids": [],
+      "label": "SUPPORTED"
+    }
+  ]
+}
