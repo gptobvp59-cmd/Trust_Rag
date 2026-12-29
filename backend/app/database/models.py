@@ -244,9 +244,9 @@ class HumanEvaluation(Base):
 class ModelConfiguration(Base):
     __tablename__ = "model_configurations"
     id = Column(String, primary_key=True, default="default")
-    active_provider = Column(String, default="ollama")
+    active_provider = Column(String, default="groq")
     gemini_model = Column(String, default="gemini-3.5-flash-lite")
-    groq_model = Column(String, default="llama-3.1-8b-instant")
+    groq_model = Column(String, default="qwen/qwen3.8-27b")
     ollama_base_url = Column(String, default="http://localhost:11434")
     ollama_model = Column(String, default="qwen2.5:0.5b")
     huggingface_model = Column(String, default="Qwen/Qwen2.5-1.5B-Instruct")

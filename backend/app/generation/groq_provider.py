@@ -7,7 +7,7 @@ from backend.app.utils.exceptions import ProviderUnavailableError
 class GroqProvider(LLMProvider):
     name = "groq"
 
-    def __init__(self, api_key: str, default_model: str = "llama-3.1-8b-instant"):
+    def __init__(self, api_key: str, default_model: str = "qwen/qwen3.8-27b"):
         self.api_key = api_key
         self.default_model = default_model
 

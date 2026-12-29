@@ -362,14 +362,16 @@ def _get_or_create_model_config(conn: sqlite3.Connection) -> Dict[str, Any]:
     row = conn.execute("SELECT * FROM model_configurations WHERE id = ?", ("default",)).fetchone()
     if row is not None:
         return dict(row)
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
     gemini_key = os.getenv("GEMINI_API_KEY", "").strip()
-    active_provider = "gemini" if gemini_key else os.getenv("LLM_PROVIDER", "ollama")
+    explicit_provider = os.getenv("LLM_PROVIDER", "").strip().lower()
+    active_provider = explicit_provider or ("groq" if groq_key else ("gemini" if gemini_key else "groq"))
     now = _now_iso()
     cfg = {
         "id": "default",
         "active_provider": active_provider,
         "gemini_model": os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        "groq_model": os.getenv("GROQ_MODEL", "llama-3.1-8b-instant"),
+        "groq_model": os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b"),
         "ollama_base_url": os.getenv("OLLAMA_BASE_URL", "http://localhost:11434"),
         "ollama_model": os.getenv("OLLAMA_MODEL", "qwen2.5:0.5b"),
         "huggingface_model": os.getenv("HUGGINGFACE_MODEL", "Qwen/Qwen2.5-1.5B-Instruct"),

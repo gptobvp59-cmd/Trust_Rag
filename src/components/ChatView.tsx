@@ -6,8 +6,6 @@ import {
   Paperclip,
   Mic,
   MicOff,
-  Globe,
-  Brain,
   Sparkles,
   CheckCircle2,
   AlertTriangle,
@@ -94,9 +92,7 @@ export const ChatView: React.FC<ChatViewProps> = ({ onInspectRun }) => {
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [input, setInput] = useState("");
   const [mode, setMode] = useState<"trustrag" | "direct_chat">("direct_chat");
-  const [selectedModel, setSelectedModel] = useState("gemini-3.5-flash-lite");
-  const [useHighThinking, setUseHighThinking] = useState(false);
-  const [useSearchGrounding, setUseSearchGrounding] = useState(false);
+  const [selectedModel, setSelectedModel] = useState("qwen/qwen3.8-27b");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -285,9 +281,8 @@ export const ChatView: React.FC<ChatViewProps> = ({ onInspectRun }) => {
         message: userText,
         conversationId: activeConvId || undefined,
         mode,
+        provider: "groq",
         model: selectedModel,
-        useHighThinking,
-        useSearchGrounding,
       });
       setActiveConvId(res.conversationId);
       const answer = cleanChatText(res.finalAnswer);
@@ -463,9 +458,8 @@ export const ChatView: React.FC<ChatViewProps> = ({ onInspectRun }) => {
           message: userText,
           conversationId: activeConvId || undefined,
           mode,
+          provider: "groq",
           model: selectedModel,
-          useHighThinking,
-          useSearchGrounding,
         });
         setActiveConvId(res.conversationId);
         setMessages((prev) => [
@@ -820,34 +814,8 @@ export const ChatView: React.FC<ChatViewProps> = ({ onInspectRun }) => {
               onChange={(e) => setSelectedModel(e.target.value)}
               className="px-2.5 py-1.5 text-xs font-mono rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950"
             >
-              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+              <option value="qwen/qwen3.8-27b">qwen/qwen3.8-27b (Groq)</option>
             </select>
-
-            <button
-              type="button"
-              onClick={() => setUseHighThinking((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                useHighThinking
-                  ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-                  : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              <Brain className="w-3.5 h-3.5" />
-              High Thinking
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setUseSearchGrounding((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-md border transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                useSearchGrounding
-                  ? "border-blue-600 bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300"
-                  : "border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-400"
-              }`}
-            >
-              <Globe className="w-3.5 h-3.5" />
-              Google Search
-            </button>
           </div>
         </div>
 
@@ -1103,17 +1071,6 @@ export const ChatView: React.FC<ChatViewProps> = ({ onInspectRun }) => {
                 Attached: {attachedFile.name} ({Math.round(attachedFile.size / 1024)} KB)
               </span>
               <div className="flex items-center gap-3">
-                {(attachedFile.type.startsWith("image/") ||
-                  attachedFile.type.startsWith("video/")) && (
-                  <label className="inline-flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={preferVisionPro}
-                      onChange={(e) => setPreferVisionPro(e.target.checked)}
-                    />
-                    <span>Use gemini-4-neon</span>
-                  </label>
-                )}
                 <button
                   type="button"
                   onClick={() => setAttachedFile(null)}

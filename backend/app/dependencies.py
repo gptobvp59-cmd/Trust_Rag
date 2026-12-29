@@ -38,7 +38,11 @@ def get_or_create_model_config(db: Session) -> ModelConfiguration:
     if cfg is not None:
         return cfg
     s = get_settings()
-    default_provider = "gemini" if s.gemini_api_key else s.llm_provider
+    default_provider = (
+        "groq"
+        if s.groq_api_key
+        else ("gemini" if s.gemini_api_key else s.llm_provider)
+    )
     cfg = ModelConfiguration(
         id="default",
         active_provider=default_provider,
